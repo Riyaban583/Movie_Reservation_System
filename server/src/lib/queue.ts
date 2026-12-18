@@ -1,18 +1,20 @@
 import { Queue } from "bullmq";
 
-export const emailQueue = new Queue("emailQueue", {
-  connection: {
-    host: "127.0.0.1",
-    port: 6379,
-  },
-});
+const redisUrl = process.env.REDIS_URL;
 
-export async function addTestEmailJob() {
-  await emailQueue.add("test-email", {
-    to: "riya@gmail.com",
-    subject: "Test Email Job",
-    message: "BullMQ is working",
-  });
+if (!redisUrl) {
+  throw new Error("REDIS_URL is not configured");
 }
 
-addTestEmailJob();
+const parsedRedisUrl = new URL(redisUrl);
+
+export const emailQueue = new Queue("emailQueue", {
+  connection: {
+    host: parsedRedisUrl.hostname,
+    port: Number(parsedRedisUrl.port || 6379),
+    username: parsedRedisUrl.username || undefined,
+    password: parsedRedisUrl.password || undefined,
+    ...(parsedRedisUrl.protocol === "rediss:" ? { tls: {} } : {}),
+    maxRetriesPerRequest: null,
+  },
+});
