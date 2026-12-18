@@ -2,7 +2,8 @@ import { Worker } from "bullmq";
 import transporter from "../lib/mailer";
 
 const connection = {
-  url: process.env.REDIS_URL || "redis://localhost:6379",
+  host: "127.0.0.1",
+  port: 6379,
 };
 
 const emailWorker = new Worker(

@@ -9,11 +9,11 @@ export class ReservationController {
     try {
       const validatedData = createReservationSchema.parse(req.body);
 
-const reservation = await reservationService.createReservation({
-  userId: req.user!.userId,
-  showtimeId: validatedData.showtimeId,
-  seatIds: validatedData.seatIds,
-});
+      const reservation = await reservationService.createReservation({
+        userId: req.user!.userId,
+        showtimeId: validatedData.showtimeId,
+        seatIds: validatedData.seatIds,
+      });
 
       return res.status(201).json({
         success: true,
@@ -21,74 +21,90 @@ const reservation = await reservationService.createReservation({
         data: reservation,
       });
     } catch (error: any) {
-  if (error?.name === "ZodError") {
-    return res.status(400).json({
-      success: false,
-      message: "Validation failed",
-      errors: error.issues,
-    });
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
 
-  return res.status(500).json({
-    success: false,
-    message: error.message,
-  });
-}
+  async processDemoPayment(req: Request, res: Response) {
+    try {
+      if (typeof req.body.success !== "boolean") {
+        return res.status(400).json({
+          success: false,
+          message: "Payment result must be true or false",
+        });
+      }
+
+      const result = await reservationService.processDemoPayment(
+        String(req.params.id),
+        req.user!.userId,
+        req.body.success
+      );
+
+      return res.status(200).json(result);
+    } catch (error: any) {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
 
   async getUserReservations(req: Request, res: Response) {
-  try {
-    const reservations = await reservationService.getUserReservations(
-    req.user!.userId
-    );
+    try {
+      const reservations = await reservationService.getUserReservations(
+        req.user!.userId
+      );
 
-    return res.status(200).json({
-      success: true,
-      count: reservations.length,
-      data: reservations,
-    });
-  } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+      return res.status(200).json({
+        success: true,
+        count: reservations.length,
+        data: reservations,
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
-}
 
-async cancelReservation(req: Request, res: Response) {
-  try {
-    const reservation = await reservationService.cancelReservation(
-    String(req.params.id),
-req.user!.userId
-    );
+  async cancelReservation(req: Request, res: Response) {
+    try {
+      const reservation = await reservationService.cancelReservation(
+        String(req.params.id),
+        req.user!.userId
+      );
 
-    return res.status(200).json({
-      success: true,
-      message: "Reservation cancelled successfully",
-      data: reservation,
-    });
-  } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+      return res.status(200).json({
+        success: true,
+        message: "Reservation cancelled successfully",
+        data: reservation,
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
-}
 
-async getAllReservations(req: Request, res: Response) {
-  try {
-    const reservations = await reservationService.getAllReservations();
+  async getAllReservations(req: Request, res: Response) {
+    try {
+      const reservations = await reservationService.getAllReservations();
 
-    return res.status(200).json({
-      success: true,
-      count: reservations.length,
-      data: reservations,
-    });
-  } catch (error: any) {
-    return res.status(500).json({
-      success: false,
-      message: error.message,
-    });
+      return res.status(200).json({
+        success: true,
+        count: reservations.length,
+        data: reservations,
+      });
+    } catch (error: any) {
+      return res.status(500).json({
+        success: false,
+        message: error.message,
+      });
+    }
   }
-}
 }

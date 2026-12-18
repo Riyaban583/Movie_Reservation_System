@@ -9,13 +9,16 @@ export default function Navbar() {
   const router = useRouter();
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+const [isAdmin, setIsAdmin] = useState(false);
 
   useEffect(() => {
-    const checkAuth = () => {
-      const token = localStorage.getItem("token");
-      setIsLoggedIn(!!token);
-    };
+   const checkAuth = () => {
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
 
+  setIsLoggedIn(!!token);
+  setIsAdmin(role === "ADMIN");
+};
     checkAuth();
 
     window.addEventListener("storage", checkAuth);
@@ -25,17 +28,22 @@ export default function Navbar() {
     };
   }, [pathname]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("token");
-    setIsLoggedIn(false);
-    router.push("/login");
-  };
+ const handleLogout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  setIsLoggedIn(false);
+  setIsAdmin(false);
+  router.push("/login");
+};
 
   const links = [
     { href: "/movies", label: "Movies" },
   ];
 
   if (isLoggedIn) {
+if (isAdmin) {
+  links.push({ href: "/admin/movies", label: "Admin Dashboard" });
+}
     links.push(
       { href: "/bookings", label: "My Bookings" },
       { href: "/profile", label: "Profile" }

@@ -1,13 +1,16 @@
 import Redis from "ioredis";
 
-const redis = new Redis(process.env.REDIS_URL || "redis://localhost:6379");
+const redis = new Redis({
+  host: "127.0.0.1",
+  port: 6379,
+});
 
 redis.on("connect", () => {
-  console.log("✅ Redis connected");
+  console.log("Redis connected");
 });
 
 redis.on("error", (error) => {
-  console.error("❌ Redis error:", error);
+  console.error("Redis error:", error);
 });
 
 export async function testRedis() {
@@ -17,6 +20,5 @@ export async function testRedis() {
 
   console.log("Redis test value:", value);
 }
-
 
 export default redis;

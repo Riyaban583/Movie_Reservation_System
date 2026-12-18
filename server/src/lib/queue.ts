@@ -1,10 +1,9 @@
 import { Queue } from "bullmq";
 
-const redisUrl = process.env.REDIS_URL || "redis://localhost:6379";
-
 export const emailQueue = new Queue("emailQueue", {
   connection: {
-    url: redisUrl,
+    host: "127.0.0.1",
+    port: 6379,
   },
 });
 

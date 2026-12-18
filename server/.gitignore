@@ -25,3 +25,13 @@ Thumbs.db
 
 # VS Code
 .vscode/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+
+
+src-js-backup/
+movie_reservation.backup
+

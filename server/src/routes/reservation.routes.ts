@@ -50,6 +50,12 @@ router.post(
   (req, res) => reservationController.createReservation(req, res)
 );
 
+router.post(
+  "/:id/demo-payment",
+  authenticate,
+  (req, res) => reservationController.processDemoPayment(req, res)
+);
+
 router.get(
   "/my",
   authenticate,

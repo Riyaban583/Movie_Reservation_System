@@ -20,7 +20,7 @@ export default function LoginPage() {
       setError("");
 
       const response = await fetch(
-       `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
+        `${process.env.NEXT_PUBLIC_API_URL}/api/auth/login`,
         {
           method: "POST",
           headers: {
@@ -44,10 +44,20 @@ export default function LoginPage() {
       if (!token) {
         throw new Error("Token was not returned by server");
       }
-
       localStorage.setItem("token", token);
 
-      router.push("/movies");
+      const user = result.data?.user || result.user;
+      const role = user?.role || "USER";
+
+      localStorage.setItem("role", role);
+
+      if (role === "ADMIN") {
+        router.push("/");
+      } else {
+        router.push("/movies");
+      }
+
+
     } catch (err: any) {
       console.error(err);
       setError(err.message || "Unable to login");
